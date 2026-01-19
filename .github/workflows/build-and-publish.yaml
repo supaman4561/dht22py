@@ -7,7 +7,7 @@ on:
 
 env:
   HARBOR_URL: harbor.supaperman.net
-  PROJECT_NAME: library
+  PROJECT_NAME: houselab
   IMAGE_NAME: dht22py
 
 jobs:
