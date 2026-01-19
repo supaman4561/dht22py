@@ -1,0 +1,21 @@
+DHT22 Sensor Reader has been deployed!
+
+CronJob Schedule: {{ .Values.schedule }}
+GPIO Access Mode: {{ .Values.gpioAccessMode }}
+{{- if .Values.nodeSelector }}
+Node Selector: {{ .Values.nodeSelector | toJson }}
+{{- end }}
+
+To check the CronJob status:
+  kubectl get cronjob {{ include "dht22py.fullname" . }} -n {{ .Release.Namespace }}
+
+To manually trigger a job:
+  kubectl create job --from=cronjob/{{ include "dht22py.fullname" . }} {{ include "dht22py.fullname" . }}-manual -n {{ .Release.Namespace }}
+
+To view logs:
+  kubectl logs -l app.kubernetes.io/name={{ include "dht22py.name" . }} -n {{ .Release.Namespace }}
+
+InfluxDB Configuration:
+  URL: {{ .Values.influxdb.url }}
+  Organization: {{ .Values.influxdb.org }}
+  Bucket: {{ .Values.influxdb.bucket }}

@@ -1,0 +1,45 @@
+# デフォルト値
+image:
+  repository: ""  # 例: registry.example.com/dht22py
+  tag: "latest"
+  pullPolicy: Always
+
+# CronJobスケジュール（5分ごと）
+schedule: "*/5 * * * *"
+
+# Raspberry Piのホスト名（必須）
+nodeSelector:
+  kubernetes.io/hostname: ""  # 例: raspberrypi
+
+# GPIO アクセス方法: "hostpath" または "privileged"
+gpioAccessMode: "hostpath"  # 推奨: hostpath
+
+# リソース制限
+resources:
+  limits:
+    memory: "128Mi"
+    cpu: "200m"
+  requests:
+    memory: "64Mi"
+    cpu: "100m"
+
+# InfluxDB設定
+influxdb:
+  url: "http://influxdb:8086"
+  org: "myorg"
+  bucket: "sensors"
+  # tokenはsecretから読み込む
+  tokenSecretName: "influxdb-secret"
+  tokenSecretKey: "token"
+
+# CronJob設定
+cronjob:
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  concurrencyPolicy: Forbid  # 前のジョブが終わるまで次を実行しない
+  restartPolicy: Never
+
+# GPIO デバイスパス
+gpio:
+  gpiomemPath: /dev/gpiomem
+  gpiochipPath: /dev/gpiochip0

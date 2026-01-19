@@ -1,0 +1,62 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "dht22py.fullname" . }}
+  labels:
+    {{- include "dht22py.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.schedule | quote }}
+  successfulJobsHistoryLimit: {{ .Values.cronjob.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.cronjob.failedJobsHistoryLimit }}
+  concurrencyPolicy: {{ .Values.cronjob.concurrencyPolicy }}
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            {{- include "dht22py.selectorLabels" . | nindent 12 }}
+        spec:
+          restartPolicy: {{ .Values.cronjob.restartPolicy }}
+          {{- if .Values.nodeSelector }}
+          nodeSelector:
+            {{- toYaml .Values.nodeSelector | nindent 12 }}
+          {{- end }}
+          containers:
+          - name: dht22-reader
+            image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+            imagePullPolicy: {{ .Values.image.pullPolicy }}
+            env:
+            - name: INFLUXDB_URL
+              value: {{ .Values.influxdb.url | quote }}
+            - name: INFLUXDB_ORG
+              value: {{ .Values.influxdb.org | quote }}
+            - name: INFLUXDB_BUCKET
+              value: {{ .Values.influxdb.bucket | quote }}
+            - name: INFLUXDB_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.influxdb.tokenSecretName }}
+                  key: {{ .Values.influxdb.tokenSecretKey }}
+            resources:
+              {{- toYaml .Values.resources | nindent 14 }}
+            {{- if eq .Values.gpioAccessMode "hostpath" }}
+            volumeMounts:
+            - name: gpio
+              mountPath: {{ .Values.gpio.gpiomemPath }}
+            - name: gpio-chip
+              mountPath: {{ .Values.gpio.gpiochipPath }}
+            {{- else if eq .Values.gpioAccessMode "privileged" }}
+            securityContext:
+              privileged: true
+            {{- end }}
+          {{- if eq .Values.gpioAccessMode "hostpath" }}
+          volumes:
+          - name: gpio
+            hostPath:
+              path: {{ .Values.gpio.gpiomemPath }}
+              type: CharDevice
+          - name: gpio-chip
+            hostPath:
+              path: {{ .Values.gpio.gpiochipPath }}
+              type: CharDevice
+          {{- end }}

@@ -1,0 +1,14 @@
+apiVersion: v2
+name: dht22py
+description: DHT22 sensor data collector for InfluxDB
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords:
+  - dht22
+  - sensor
+  - influxdb
+  - raspberry-pi
+maintainers:
+  - name: dosu4
+home: https://github.com/supaman4561/dht22py
